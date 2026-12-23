@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffb6d9"><title>FOFO AI 💗</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,Arial;background:radial-gradient(circle at 20% 10%,#fff,#ffe7f3 40%,#e7d5ff);color:#693b60;display:flex;justify-content:center}
+.app{width:min(100%,520px);min-height:100vh;display:flex;flex-direction:column;padding:14px;position:relative;overflow:hidden}
+header{text-align:center;padding:10px 0 4px;z-index:1}h1{margin:0;color:#e64c9d;font-size:29px;text-shadow:0 2px white}header p{margin:2px;font-size:13px;color:#9c6590}
+.hero{display:flex;align-items:center;justify-content:center;gap:12px;margin:5px 0 10px;z-index:1}
+.avatar{width:115px;height:125px;filter:drop-shadow(0 8px 9px #b45b9844);animation:bob 1.5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-7px) rotate(2deg)}}
+.speech{background:#fff;border:2px solid #ffc4e0;border-radius:18px;padding:11px 13px;max-width:220px;font-size:13px;box-shadow:0 5px 15px #d987b533}
+.chat{flex:1;min-height:230px;max-height:52vh;overflow:auto;background:#ffffffc9;border:1px solid #fff;border-radius:20px;padding:12px;box-shadow:0 8px 24px #bb7da522;z-index:1}
+.msg{width:fit-content;max-width:88%;padding:10px 13px;border-radius:16px;margin:7px 0;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#ffe0ef;border-bottom-left-radius:5px}.user{background:#dfd0ff;margin-left:auto;border-bottom-right-radius:5px}
+.composer{display:flex;gap:7px;margin-top:10px;z-index:1}input{flex:1;min-width:0;border:2px solid #f4b8d7;border-radius:999px;padding:13px 14px;font:inherit;outline:none;background:white;color:#59344e}
+button{border:0;border-radius:999px;padding:0 16px;background:linear-gradient(135deg,#ff75b5,#b88aff);color:white;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 12px #bd76ae55}
+button:disabled{opacity:.6;cursor:wait}.send{width:52px}.note{text-align:center;font-size:10px;color:#986b91;margin:8px 0 2px;z-index:1}
+.heart{position:absolute;color:#ff83bb;opacity:.65;animation:float 4s ease-in-out infinite;pointer-events:none}
+.h1{top:20%;left:5%}.h2{top:45%;right:5%}.h3{bottom:8%;left:7%}
+@keyframes float{50%{transform:translateY(-18px) rotate(12deg)}}
+</style></head><body><main class="app">
+<span class="heart h1">♡</span><span class="heart h2">♥</span><span class="heart h3">✧</span>
+<header><h1>FOFO AI 💗</h1><p>Seu companheiro virtual carinhoso e inteligente</p></header>
+<section class="hero">
+<svg class="avatar" viewBox="0 0 180 190" role="img" aria-label="Personagem virtual fofo">
+<path d="M36 180 Q35 120 55 115 L125 115 Q147 125 145 180Z" fill="#8e76d6"/><path d="M64 115 L90 145 L116 115" fill="#fff"/>
+<rect x="77" y="99" width="26" height="28" rx="10" fill="#f6c6ae"/><ellipse cx="90" cy="76" rx="49" ry="53" fill="#f8d2bd"/>
+<path d="M42 73 Q28 23 76 19 Q120 3 139 49 Q143 64 135 78 Q123 57 112 49 Q89 65 55 55Z" fill="#654332"/>
+<path d="M48 46 Q58 15 91 20 Q118 16 132 43 Q105 31 89 42 Q68 33 48 46Z" fill="#81563e"/>
+<ellipse cx="72" cy="80" rx="5" ry="7" fill="#51394a"/><ellipse cx="108" cy="80" rx="5" ry="7" fill="#51394a"/>
+<circle cx="74" cy="77" r="2" fill="white"/><circle cx="110" cy="77" r="2" fill="white"/>
+<path d="M82 98 Q90 106 99 98" fill="none" stroke="#c46e7e" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="58" cy="94" rx="10" ry="5" fill="#f39aaa" opacity=".65"/><ellipse cx="122" cy="94" rx="10" ry="5" fill="#f39aaa" opacity=".65"/>
+</svg><div class="speech"><strong>Oi, meu bem! ♡</strong><br>Agora posso conversar com inteligência artificial de verdade!</div>
+</section>
+<section class="chat" id="chat" aria-live="polite"><div class="msg bot">Oii! 💗 Pode perguntar o que quiser. Como posso ajudar?</div></section>
+<form class="composer" id="form"><input id="prompt" autocomplete="off" placeholder="Escreva sua mensagem..." aria-label="Sua mensagem"><button class="send" id="send" type="submit">➤</button></form>
+<p class="note" id="status">Conectado ao servidor quando publicado e configurado.</p>
+</main>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('prompt'), send=document.getElementById('send');
+const history=[];
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight}
+document.getElementById('form').addEventListener('submit',async e=>{
+ e.preventDefault();const value=input.value.trim();if(!value)return;
+ add(value,'user');history.push({role:'user',content:value});input.value='';send.disabled=true;send.textContent='…';
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||'Falha ao conectar.');
+  add(data.reply,'bot');history.push({role:'assistant',content:data.reply});
+  if(history.length>20)history.splice(0,2);
+ }catch(err){add('Ops! '+err.message,'bot');history.pop();}
+ finally{send.disabled=false;send.textContent='➤';input.focus();}
+});
+</script></body></html>
